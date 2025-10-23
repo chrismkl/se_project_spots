@@ -1,3 +1,11 @@
+import "./index.css";
+import {
+  enableValidation,
+  validationConfig,
+  resetValidation,
+} from "../scripts/validation.js";
+import Api from "../utils/Api.js";
+
 const initialCards = [
   {
     name: "Golden Gate Bridge",
@@ -17,13 +25,34 @@ const initialCards = [
   },
   {
     name: "Outdoor sports court",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/4-photo-by-tubanur-dogan-from-pexels.jpg",
+    link: "https://images.unsplash.com/photo-1518459028243-d4a3c9a112b2?auto=format&fit=crop&w=1600&q=80",
   },
   {
     name: "Golden Gate Bridge at dusk",
-    link: "https://practicum-content.s3.us-west-1.amazonaws.com/software-engineer/spots/5-photo-by-ross-parmly-from-pexels.jpg",
+    link: "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1600&q=80",
   },
 ];
+
+const api = new Api({
+  baseUrl: "https://around-api.en.tripleten-services.com/v1",
+  headers: {
+    authorization: "cc2e54fe-5b79-4cc5-bab2-8d61d6acd310",
+    "Content-Type": "application/json",
+  },
+});
+
+api
+  .getAppInfo()
+  .then(([cards]) => {
+    console.log(cards);
+    cards.forEach((item) => {
+      const cardElement = getCardElement(item);
+      cardsList.append(cardElement);
+    });
+  })
+  .catch((err) => {
+    console.error(err);
+  });
 
 const cardsList = document.querySelector(".cards__list");
 const cardTemplate = document
@@ -134,12 +163,7 @@ function handleNewPostSubmit(evt) {
   cardsList.prepend(cardElement);
 
   evt.target.reset();
-  if (typeof disableButton === "function") {
-    disableButton(newPostSubmitBtn);
-  } else {
-    newPostSubmitBtn.disabled = true;
-    newPostSubmitBtn.classList.add("modal__submit-btn_disabled");
-  }
+  resetValidation(newPostForm);
   closeModal(newPostModal);
 }
 
@@ -149,17 +173,13 @@ newPostForm.addEventListener("submit", handleNewPostSubmit);
 editProfileBtn.addEventListener("click", () => {
   editProfileNameInput.value = profileNameEl.textContent;
   editProfileDescriptionInput.value = profileDescriptionEl.textContent;
-  if (typeof resetValidation === "function") resetValidation(editProfileForm);
+  resetValidation(editProfileForm);
   openModal(editProfileModal);
 });
 
 newPostBtn.addEventListener("click", () => {
   newPostForm.reset();
-  if (typeof resetValidation === "function") resetValidation(newPostForm);
-  else {
-    newPostSubmitBtn.disabled = true;
-    newPostSubmitBtn.classList.add("modal__submit-btn_disabled");
-  }
+  resetValidation(newPostForm);
   openModal(newPostModal);
 });
 
@@ -169,7 +189,4 @@ editProfileCloseBtn.addEventListener("click", () =>
 newPostCloseBtn.addEventListener("click", () => closeModal(newPostModal));
 previewModalCloseBtn.addEventListener("click", () => closeModal(previewModal));
 
-initialCards.forEach((item) => {
-  const cardElement = getCardElement(item);
-  cardsList.append(cardElement);
-});
+enableValidation(validationConfig);

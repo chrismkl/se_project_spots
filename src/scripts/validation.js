@@ -1,4 +1,4 @@
-const settings = {
+export const validationConfig = {
   formSelector: ".modal__form",
   inputSelector: ".modal__input",
   submitButtonSelector: ".modal__submit-btn",
@@ -6,6 +6,8 @@ const settings = {
   inputErrorClass: "modal__input_type_error",
   errorClass: "modal__error",
 };
+
+const settings = validationConfig;
 
 function showInputError(formEl, inputEl, errorMsg) {
   const errorMsgEl = formEl.querySelector(`#${inputEl.id}-error`);
@@ -65,12 +67,12 @@ function setEventListeners(formEl) {
   });
 }
 
-function enableValidation() {
+export function enableValidation() {
   const formList = document.querySelectorAll(settings.formSelector);
   formList.forEach((formEl) => setEventListeners(formEl));
 }
 
-function resetValidation(formEl) {
+export function resetValidation(formEl) {
   const inputs = Array.from(formEl.querySelectorAll(settings.inputSelector));
   inputs.forEach((input) => hideInputError(formEl, input));
   const btn = formEl.querySelector(settings.submitButtonSelector);
@@ -80,5 +82,3 @@ function resetValidation(formEl) {
     enableButton(btn);
   }
 }
-
-enableValidation();
